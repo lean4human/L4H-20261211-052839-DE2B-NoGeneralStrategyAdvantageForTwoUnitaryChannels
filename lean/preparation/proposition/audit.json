@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The positive slot count includes one use. A zero-use experiment depends only on the prior and gives the same optimum in either class.",
+      "clause": "dimensions-and-labels",
+      "conclusion": "The comparison is over every fixed instance, with a tester chosen for that instance and an objective that rewards guessing the single drawn label.",
+      "definitions": "Each matrix acts on a complex space of the same dimension at input and output. A wire consists of a slot and a choice of input or output.",
+      "dependencies": "Finite indices and complex matrix entries are supplied by Mathlib. The identification of dimensions is the common-space convention of the source.",
+      "hypotheses": "The model draws one label from an arbitrary binary prior. Its channel is used throughout the experiment, with unitarity and distinctness imposed after the local definitions.",
+      "nonvacuity": "The identity channel and the channel induced by the two-dimensional basis swap furnish an admissible pair, with any positive slot count.",
+      "quantifiers": "Both the local dimension and the number of slots are universally quantified positive naturals. The label family has exactly two indices at every dimension and slot count.",
+      "scope_and_credit": "This is the binary scope of the authors’ separate conjecture in Section Seven on page nine. The neighboring conjecture fixes the copy count at two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Multiplication of a unitary by a global phase leaves its Choi matrix unchanged. In dimension one all such matrices describe the same channel.",
+      "clause": "unitary-choi",
+      "conclusion": "The resulting rank-one matrix is the unnormalized Choi operator of a unitary channel. Its trace is the local space dimension.",
+      "definitions": "The row inner products express a unitary times its adjoint. The Choi entries are the vectorized unitary’s coefficients in input then output order, times their conjugates.",
+      "dependencies": "The formula uses finite sums, complex conjugation and the fixed input then output basis. It follows the Choi convention in equations two, three and seventeen.",
+      "hypotheses": "Unitarity on a square matrix implies both inverse identities. Distinctness is imposed on the Choi matrices, which identify distinct maps by the Choi correspondence.",
+      "nonvacuity": "The identity and the basis swap in dimension two have different Choi matrices, so the distinction condition admits ensembles.",
+      "quantifiers": "The matrix condition ranges over both row indices for each of the two candidates. The Choi entry formula ranges over the paired input and output indices.",
+      "scope_and_credit": "The unitarity convention and vectorization come from the opening of Section Four across pages four and five, with equation seventeen on page five.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An outcome may be the zero matrix. This permits a deterministic guess and covers priors supported on a single candidate.",
+      "clause": "tester-outcomes",
+      "conclusion": "The basis indexed by wire assignments is the tensor product basis used in the source, and the total operator sums both positive semidefinite outcomes.",
+      "definitions": "A joint basis index assigns a basis element to every input and output wire. Hermitian symmetry and a nonnegative quadratic form express positive semidefiniteness.",
+      "dependencies": "The comparison uses finite-dimensional complex matrix entries. Hermitian symmetry ensures the quadratic form is real when its real part is tested.",
+      "hypotheses": "The tester contains two outcomes acting on all slots. Class-specific normalization conditions are imposed on their sum.",
+      "nonvacuity": "The two outcomes can be the normalized joint identity and the zero matrix, giving a feasible tester as checked by both normalizations.",
+      "quantifiers": "For each of the two outcome labels, the positive semidefinite condition checks every complex test vector on the joint product basis.",
+      "scope_and_credit": "Sections Three B and Three C define positive tester outcomes, and equations nine and fourteen impose this condition for each outcome label.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both point-mass priors are included. In each case the corresponding deterministic guess attains success one in both classes.",
+      "clause": "prior-and-distinctness",
+      "conclusion": "For each allowed pair and prior, the later success formula optimizes a tester that can depend on the ensemble and the prior.",
+      "definitions": "The finite sum over the prior is its total probability mass. The Choi inequality asserts that the two probability labels correspond to distinct channels.",
+      "dependencies": "The normalization uses the real finite sum over the label type. Choi injectivity identifies the paper’s channel-level distinctness.",
+      "hypotheses": "The weights are nonnegative with sum one. Both candidate matrices satisfy the unitary condition and the associated Choi matrices differ.",
+      "nonvacuity": "The uniform binary prior and either point mass satisfy the Lean hypotheses and can be paired with the identity and a basis swap.",
+      "quantifiers": "Both prior entries are quantified as real numbers and satisfy separate nonnegativity inequalities. Their sum is over exactly two labels.",
+      "scope_and_credit": "The prior comes from the ensemble of Section Two. The binary condition is given by the original conjecture in Section Seven.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For one slot the objective is the weighted single-use trace formula. A prior entry of zero makes the corresponding term vanish.",
+      "clause": "average-success",
+      "conclusion": "The real part of the complex trace product yields exactly the real probability in equation sixteen, since traces of products of Hermitian operators are real.",
+      "definitions": "The trace of the product of a tester outcome with the tensor product of Choi matrices is its probability of correctly reporting that candidate.",
+      "dependencies": "The slotwise matrix-entry product implements the tensor power. The two-index sum with reversed indices in the second factor implements the trace of a matrix product.",
+      "hypotheses": "The target uses the same normalized prior and the same ensemble for both strategies. Each tester is constrained by the corresponding predicates before its value is used.",
+      "nonvacuity": "A tester that always reports a fixed label attains the prior weight of that label and gives an attainable success value in each class.",
+      "quantifiers": "The sum ranges over both candidate labels. For each summand the same candidate Choi matrix populates every slot.",
+      "scope_and_credit": "Equation sixteen of Section Three defines the success objective for every strategy class, using the same channel in all copies.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With one slot the condition specializes to normalization over all one-slot channel Choi matrices. Depolarizing channels are permitted at every positive dimension.",
+      "clause": "general-normalization",
+      "conclusion": "The trace pairing equals one for every admissible slot tuple, which is the required normalization of the label probabilities.",
+      "definitions": "A channel Choi matrix is positive semidefinite with output partial trace equal to the input identity. General normalization pairs the tensor product with the total tester.",
+      "dependencies": "The Lean condition sums diagonal output entries with both input indices held fixed, implementing the partial trace in equation three.",
+      "hypotheses": "The normalization tests include all channel matrices satisfying the completely positive trace-preserving condition, regardless of the discrimination ensemble.",
+      "nonvacuity": "The depolarizing Choi matrix is a scalar identity in each slot. It gives the fixed total trace, and the joint identity divided by the output dimension yields a feasible total tester.",
+      "quantifiers": "Normalization is required for every tuple of matching channel Choi matrices, with independent choices in every slot and positivity at each label.",
+      "scope_and_credit": "Equations fourteen and fifteen define general testers. The independent test tuples implement the condition of Section Three C on pages three and four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For one use the later-slot reduction is empty and the only causal equation replaces the single output wire. Disjoint wire replacements commute.",
+      "clause": "sequential-causality",
+      "conclusion": "The last-slot equation has no later reductions. Each earlier equation fixes the output of its slot after the reductions, giving precisely the causal chain of equations eleven through thirteen.",
+      "definitions": "The wire operation sums common diagonal entries on that wire and reinserts its identity divided by the local dimension. The later-slot reduction is a composition of these operations.",
+      "dependencies": "The entrywise wire replacement implements equation five. The total trace and order conditions implement equations nine through thirteen in the same product basis.",
+      "hypotheses": "Every tester outcome is positive semidefinite. The total trace equals the product of the output dimensions, and each reduced total is fixed under replacement of the current output wire.",
+      "nonvacuity": "The total tester proportional to the joint identity has the required trace and is fixed by every wire replacement, so it yields a feasible sequential tester.",
+      "quantifiers": "The causal condition ranges over every slot and removes both wires of each strictly later slot. The same order is used for both outcome operators.",
+      "scope_and_credit": "Section Three B defines the sequential strategy of the original authors. Its tester constraints encode the fixed chronological order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a point-mass prior the optimum on each side is one. Allowing coincident channels would also give equal values through a best-prior guess.",
+      "clause": "optimal-values",
+      "conclusion": "Equality expresses the absence of a general advantage. A strict general advantage in an allowed instance would negate the frozen proposition.",
+      "definitions": "Each set in the final line is the set of attainable real success values for one tester class. Its supremum equals its maximum because the feasible set is nonempty and compact.",
+      "dependencies": "Equation sixteen provides the paper’s maximization, and finite-dimensional compactness justifies the supremum formulation. The target uses Mathlib for the real supremum.",
+      "hypotheses": "The sequential class is contained in the general class by Section Three. The finite-dimensional feasible sets are closed and the total trace is fixed by normalization.",
+      "nonvacuity": "Each feasible set contains a constant-guess tester. Positive outcomes with fixed total trace bound their norms, and the success function is continuous.",
+      "quantifiers": "The equality applies to every allowed dimension, positive slot count, distinct binary unitary ensemble and normalized prior. Each side ranges over all testers of its respective class.",
+      "scope_and_credit": "The page-nine binary conjecture is due to Bavaresco, Murao and Quintino. Their prior citation establishes equality of sequential and parallel values in this case. The paper’s theorem four covers switch-like processes.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "32182ab5555b4916256e9df249d3fe24287183e127df77cc625b1299ba30e64b",
+  "repository": "lean4human/L4H-20261211-052839-DE2B-NoGeneralStrategyAdvantageForTwoUnitaryChannels",
+  "reviewer_operation": "site-review-em_E0Oi1weNly1FQo8_7csDhAAOCsUgMAUOoSZbTEPI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The eight clauses cover the complete frozen proposition and the page-nine conjecture. The indexing and channel hypotheses specify two distinct unitary channels with an arbitrary prior and any positive finite number of uses. The Choi, positivity, general normalization, and sequential causality clauses implement Sections Two through Four. The success and optimal-value clauses implement equation sixteen and the claimed equality. The binary conjecture appears in its own paragraph. The nearby two-use conjecture and the classical permutation question have independent source locations.",
+  "source_digest": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a",
+  "target_id": "proposition"
+}
