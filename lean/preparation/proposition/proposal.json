@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $d$ and $k$ be positive integers. Two distinct unitary channels on $\\mathbb C^d$ are represented by unitary matrices $U_0$ and $U_1$. A label $i\\in\\{0,1\\}$ is drawn with probability $p_i$, and the same unknown channel is used in all $k$ slots. The goal is to guess $i$ with the largest average probability of success.",
+      "id": "dimensions-and-labels",
+      "lean_fragment": "  ∀ (d k : ℕ), 0 < d → 0 < k →\n  ∀ (U : Fin 2 → Matrix (Fin d) (Fin d) ℂ) (p : Fin 2 → ℝ),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $J(U)=|U\\rangle\\!\\rangle\\langle\\!\\langle U|$ for the unnormalized Choi matrix of the unitary channel, where $|U\\rangle\\!\\rangle=\\sum_{a=1}^d |a\\rangle\\otimes U|a\\rangle$. The assumption of distinct channels is $J(U_0)\\ne J(U_1)$.",
+      "id": "unitary-choi",
+      "lean_fragment": "  let unitary (V : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n    ∀ x y : Fin d,\n      (Finset.univ.sum fun a : Fin d => V x a * star (V y a)) =\n        (if x = y then 1 else 0)\n  let choi (V : Matrix (Fin d) (Fin d) ℂ) : Matrix SlotIndex SlotIndex ℂ :=\n    fun x y => V x.2 x.1 * star (V y.2 y.1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A tester consists of two positive semidefinite operators $T_0,T_1$ on $\\bigotimes_{r=1}^k(\\mathcal H_{I_r}\\otimes\\mathcal H_{O_r})$, with $W=T_0+T_1$.",
+      "id": "tester-outcomes",
+      "lean_fragment": "  let SlotIndex := Fin d × Fin d\n  let Wire := Fin k × Bool\n  let JointIndex := Wire → Fin d\n  let Tester := Fin 2 → Matrix JointIndex JointIndex ℂ\n  let positive {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : Prop :=\n    (∀ x y, A x y = star (A y x)) ∧\n    ∀ v : ι → ℂ,\n      0 ≤ (Finset.univ.sum fun x : ι =>\n        Finset.univ.sum fun y : ι => star (v x) * A x y * v y).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The prior is arbitrary with $p_0,p_1\\ge 0$ and $p_0+p_1=1$. Every input and output space has dimension $d$. The tester may be chosen using the ensemble and its prior.",
+      "id": "prior-and-distinctness",
+      "lean_fragment": "  (∀ i, unitary (U i)) → choi (U 0) ≠ choi (U 1) →\n  (∀ i, 0 ≤ p i) → Finset.univ.sum p = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS(T)=\\sum_{i=0}^1 p_i\\,\\operatorname{Tr}\\bigl(T_i J(U_i)^{\\otimes k}\\bigr).\n$$",
+      "id": "average-success",
+      "lean_fragment": "  let success (T : Tester) : ℝ :=\n    Finset.univ.sum fun i : Fin 2 =>\n      p i * (traceProduct (T i) (tensor (fun _ => choi (U i)))).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a general tester, require\n$$\n\\operatorname{Tr}\\bigl(W(C_1\\otimes\\cdots\\otimes C_k)\\bigr)=1\n$$\nfor every independently chosen tuple of Choi matrices $C_r$ of completely positive trace-preserving maps. In each slot these are precisely $C_r\\succeq 0$ with $\\operatorname{Tr}_{O_r}C_r=\\mathbf 1_{I_r}$.",
+      "id": "general-normalization",
+      "lean_fragment": "  let isChannel (C : Matrix SlotIndex SlotIndex ℂ) : Prop :=\n    positive C ∧\n    ∀ x y : Fin d,\n      (Finset.univ.sum fun a : Fin d => C (x, a) (y, a)) =\n        (if x = y then 1 else 0)\n  let tensor (C : Fin k → Matrix SlotIndex SlotIndex ℂ) : Matrix JointIndex JointIndex ℂ :=\n    fun x y => Finset.univ.prod fun j : Fin k =>\n      C j (x (j, false), x (j, true)) (y (j, false), y (j, true))\n  let traceProduct (A B : Matrix JointIndex JointIndex ℂ) : ℂ :=\n    Finset.univ.sum fun x : JointIndex =>\n      Finset.univ.sum fun y : JointIndex => A x y * B y x\n  let total (T : Tester) : Matrix JointIndex JointIndex ℂ :=\n    fun x y => Finset.univ.sum fun i : Fin 2 => T i x y\n  let validGeneral (T : Tester) : Prop :=\n    (∀ i, positive (T i)) ∧\n    ∀ C : Fin k → Matrix SlotIndex SlotIndex ℂ,\n      (∀ j, isChannel (C j)) → traceProduct (total T) (tensor C) = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a sequential tester in the order $1,\\ldots,k$, require $\\operatorname{Tr} W=d^k$. For a wire $X$, write $\\mathcal R_X$ for the operation of taking the partial trace over $X$ and reinserting $\\mathbf 1_X/d$ in its place. For each $r$, let $W_r$ be obtained from $W$ by applying $\\mathcal R_{I_j}$ and $\\mathcal R_{O_j}$ for every $j>r$. Require $\\mathcal R_{O_r}(W_r)=W_r$ for every $r$.",
+      "id": "sequential-causality",
+      "lean_fragment": "  let replaceWire (w : Wire) (A : Matrix JointIndex JointIndex ℂ) :\n      Matrix JointIndex JointIndex ℂ :=\n    fun x y =>\n      if x w = y w then\n        (Finset.univ.sum fun a : Fin d =>\n          A (fun t => if t = w then a else x t) (fun t => if t = w then a else y t)) /\n          (d : ℂ)\n      else 0\n  let replaceLaterSlots (r : Fin k) (A : Matrix JointIndex JointIndex ℂ) :\n      Matrix JointIndex JointIndex ℂ :=\n    (List.ofFn (fun j : Fin k => j)).foldl\n      (fun B j => if r < j then replaceWire (j, true) (replaceWire (j, false) B) else B) A\n  let validSequential (T : Tester) : Prop :=\n    let W := total T\n    (∀ i, positive (T i)) ∧\n    (Finset.univ.sum fun x : JointIndex => W x x) = (d : ℂ) ^ k ∧\n    ∀ r : Fin k,\n      let reduced := replaceLaterSlots r W\n      replaceWire (r, true) reduced = reduced",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\mathcal T_{\\mathrm{gen}}$ and $\\mathcal T_{\\mathrm{seq}}$ for the two classes of testers. Prove the conjecture that for every such ensemble and every $k$, the optimal success probabilities coincide.\n$$\n\\max_{T\\in\\mathcal T_{\\mathrm{gen}}} S(T)=\\max_{T\\in\\mathcal T_{\\mathrm{seq}}} S(T).\n$$",
+      "id": "optimal-values",
+      "lean_fragment": "  sSup {s : ℝ | ∃ T : Tester, validGeneral T ∧ s = success T} =\n    sSup {s : ℝ | ∃ T : Tester, validSequential T ∧ s = success T}",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-fe9c5b9997f6e3089630b1996f96893ad635078e",
+  "reading": {
+    "en": {
+      "contribution": "The formalization represents finite-dimensional unitary channels by unnormalized Choi matrices. It states the equality of the optimal success probabilities using the independent-channel normalization for general testers and the causal constraints for sequential testers.",
+      "credit": "Jessica Bavaresco, Mio Murao and Marco Túlio Quintino posed the conjecture and defined the two tester classes. In the same paragraph they credit Giulio Chiribella, Giacomo Mauro D’Ariano and Paolo Perinotti with the equality of sequential and parallel optimal success in the binary unitary case.",
+      "motivation": "For minimum-error discrimination, the conjecture asks whether a fixed causal order attains the best success probability achievable by general testers for every pair of distinct unitary channels, every finite positive number of uses, and every prior.",
+      "statement": "Let $d$ and $k$ be positive integers. Two distinct unitary channels on $\\mathbb C^d$ are represented by unitary matrices $U_0$ and $U_1$. A label $i\\in\\{0,1\\}$ is drawn with probability $p_i$, and the same unknown channel is used in all $k$ slots. The goal is to guess $i$ with the largest average probability of success.\n\nWrite $J(U)=|U\\rangle\\!\\rangle\\langle\\!\\langle U|$ for the unnormalized Choi matrix of the unitary channel, where $|U\\rangle\\!\\rangle=\\sum_{a=1}^d |a\\rangle\\otimes U|a\\rangle$. The assumption of distinct channels is $J(U_0)\\ne J(U_1)$. A tester consists of two positive semidefinite operators $T_0,T_1$ on $\\bigotimes_{r=1}^k(\\mathcal H_{I_r}\\otimes\\mathcal H_{O_r})$, with $W=T_0+T_1$. Its average success is\n$$\nS(T)=\\sum_{i=0}^1 p_i\\,\\operatorname{Tr}\\bigl(T_i J(U_i)^{\\otimes k}\\bigr).\n$$\n\nFor a general tester, require\n$$\n\\operatorname{Tr}\\bigl(W(C_1\\otimes\\cdots\\otimes C_k)\\bigr)=1\n$$\nfor every independently chosen tuple of Choi matrices $C_r$ of completely positive trace-preserving maps. In each slot these are precisely $C_r\\succeq 0$ with $\\operatorname{Tr}_{O_r}C_r=\\mathbf 1_{I_r}$.\n\nFor a sequential tester in the order $1,\\ldots,k$, require $\\operatorname{Tr} W=d^k$. For a wire $X$, write $\\mathcal R_X$ for the operation of taking the partial trace over $X$ and reinserting $\\mathbf 1_X/d$ in its place. For each $r$, let $W_r$ be obtained from $W$ by applying $\\mathcal R_{I_j}$ and $\\mathcal R_{O_j}$ for every $j>r$. Require $\\mathcal R_{O_r}(W_r)=W_r$ for every $r$.\n\nWrite $\\mathcal T_{\\mathrm{gen}}$ and $\\mathcal T_{\\mathrm{seq}}$ for the two classes of testers. Prove the conjecture that for every such ensemble and every $k$, the optimal success probabilities coincide.\n$$\n\\max_{T\\in\\mathcal T_{\\mathrm{gen}}} S(T)=\\max_{T\\in\\mathcal T_{\\mathrm{seq}}} S(T).\n$$",
+      "title": "No general strategy advantage for discriminating two unitary channels"
+    },
+    "zh": {
+      "contribution": "形式化用未归一化的 Choi 矩阵表示有限维幺正信道，用独立信道组合的归一化条件描述一般测试器，用因果约束描述序贯测试器，陈述两类最优判别成功概率相等。",
+      "credit": "Jessica Bavaresco、Mio Murao 和 Marco Túlio Quintino 提出该猜想并定义两类测试器。他们在同一段将二候选幺正情形下序贯与并行最优成功概率相等的结论归功于 Giulio Chiribella、Giacomo Mauro D’Ariano 和 Paolo Perinotti。",
+      "motivation": "判别两个不同的幺正信道时，猜想问的是在任意有限正次数的查询和任意先验下，固定因果顺序能否达到一般测试器的最优成功概率。",
+      "statement": "令 $d$ 和 $k$ 为正整数。$\\mathbb C^d$ 上的两个不同幺正信道分别由幺正矩阵 $U_0$ 和 $U_1$ 表示。以概率 $p_i$ 抽取标签 $i\\in\\{0,1\\}$，并在全部 $k$ 个槽中使用同一个未知信道。目标是使正确猜出 $i$ 的平均概率最大。\n\n将幺正信道的未归一化 Choi 矩阵记为 $J(U)=|U\\rangle\\!\\rangle\\langle\\!\\langle U|$，其中 $|U\\rangle\\!\\rangle=\\sum_{a=1}^d |a\\rangle\\otimes U|a\\rangle$。信道互异即 $J(U_0)\\ne J(U_1)$。测试器由作用在 $\\bigotimes_{r=1}^k(\\mathcal H_{I_r}\\otimes\\mathcal H_{O_r})$ 上的两个半正定算子 $T_0,T_1$ 组成，令 $W=T_0+T_1$。其平均成功概率为\n$$\nS(T)=\\sum_{i=0}^1 p_i\\,\\operatorname{Tr}\\bigl(T_i J(U_i)^{\\otimes k}\\bigr).\n$$\n\n一般测试器须满足\n$$\n\\operatorname{Tr}\\bigl(W(C_1\\otimes\\cdots\\otimes C_k)\\bigr)=1,\n$$\n其中各槽的 $C_r$ 独立取遍完全正且保迹映射的 Choi 矩阵。在每个槽中，这些矩阵由 $C_r\\succeq 0$ 和 $\\operatorname{Tr}_{O_r}C_r=\\mathbf 1_{I_r}$ 刻画。\n\n对按 $1,\\ldots,k$ 排列的序贯测试器，要求 $\\operatorname{Tr} W=d^k$。对任一子系统 $X$，记 $\\mathcal R_X$ 为对 $X$ 取偏迹后在原位置补入 $\\mathbf 1_X/d$ 的运算。对每个 $r$，将 $W$ 在所有满足 $j>r$ 的槽上施以 $\\mathcal R_{I_j}$ 和 $\\mathcal R_{O_j}$，得到 $W_r$。要求每个 $r$ 都满足 $\\mathcal R_{O_r}(W_r)=W_r$。\n\n用 $\\mathcal T_{\\mathrm{gen}}$ 和 $\\mathcal T_{\\mathrm{seq}}$ 分别表示两类测试器。证明原作者关于最优成功概率的猜想，即对任意这样的信道系综和任意 $k$，都有下式。\n$$\n\\max_{T\\in\\mathcal T_{\\mathrm{gen}}} S(T)=\\max_{T\\in\\mathcal T_{\\mathrm{seq}}} S(T).\n$$",
+      "title": "判别两个幺正信道时一般策略无优势"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-052839-DE2B-NoGeneralStrategyAdvantageForTwoUnitaryChannels",
+  "review_scope": {
+    "boundary_cases": "One use is included and gives the usual one-slot tester normalization. Priors may place all weight on either label. In dimension one there is a single unitary channel, so no distinct pair meets the hypothesis. With zero queries, guessing from the prior gives the common optimum.",
+    "correspondence": {
+      "conclusion": "The best general and sequential success probabilities are equal. Sequential testers are a subclass of general testers in the source, so ruling out a general advantage gives precisely this equality.",
+      "correspondence": "Lean represents operators by their entries in product bases, applies the causal conditions to the later slots with a normalized partial trace, and uses the supremum of the attainable real success values in each class. Both maxima exist by finite-dimensional compactness.",
+      "definitions": "Section Two specifies minimum-error discrimination. Section Three defines Choi normalization, trace and replace, the two tester classes, and the objective. Section Four gives the unitary operator convention and the rank-one Choi formula, with equation seventeen on page five.",
+      "hypotheses": "The target uses a common positive dimension and an arbitrary positive finite number of slots. It fixes two distinct unitary channels and allows every nonnegative normalized binary prior.",
+      "reviewer": "site-review-em_E0Oi1weNly1FQo8_7csDhAAOCsUgMAUOoSZbTEPI",
+      "scope": "This conjecture fixes the number of candidates at two and varies the slot count. The preceding conjecture on page nine fixes two slots and varies the number of candidate channels. The classical permutation question on page ten compares sequential and parallel classical strategies.",
+      "source_statement": "The paragraph beginning “Furthermore, we also conjecture” in Section Seven, page nine, right column, of the third arXiv version asks about general strategies for precisely two candidate unitary channels and any number of copies."
+    },
+    "dependencies": "The frozen declaration imports Mathlib and gives entrywise definitions of all operators and predicates used in the comparison. The source cites reference twenty-two as background for the sequential and parallel equality. The frozen declaration makes no use of that result.",
+    "domains": "The local input and output bases are indexed by the same positive finite dimension. Independent slot inputs to the general normalization range over all complex Choi matrices of channels. Priors and attainable success values are real.",
+    "nonvacuity": "Distinct channels exist in dimension two, for example the identity and the basis swap. A tester that always guesses one label with the joint identity divided by the output dimension is feasible in both classes for every allowed dimension and slot count.",
+    "preparer": "site-publication-fe9c5b9997f6e3089630b1996f96893ad635078e",
+    "reviewer": "site-review-em_E0Oi1weNly1FQo8_7csDhAAOCsUgMAUOoSZbTEPI",
+    "source_sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a",
+    "target_digest": "b6792627e0b036cab8e6617a19df9c9a0cafd456e1abd0ac9b3edffa1e489c4a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jessica Bavaresco",
+      "Mio Murao",
+      "Marco Túlio Quintino"
+    ],
+    "locator": "Section Seven, Conclusion, page nine, right column, the paragraph beginning “Furthermore, we also conjecture”. See also the subsections on sequential strategies and general strategies in Section Three.",
+    "path": "README.md",
+    "prior_credit": "Bavaresco, Murao and Quintino posed the conjecture and defined both tester classes. They credit Chiribella, D’Ariano and Perinotti with proving that sequential strategies have the same optimal success as parallel strategies in the binary unitary case.",
+    "revision": "fe9c5b9997f6e3089630b1996f96893ad635078e",
+    "sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a"
+  },
+  "source_digest": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a",
+  "sources": {
+    "README.md": {
+      "sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d k : ℕ), 0 < d → 0 < k →\n  ∀ (U : Fin 2 → Matrix (Fin d) (Fin d) ℂ) (p : Fin 2 → ℝ),\n  let SlotIndex := Fin d × Fin d\n  let Wire := Fin k × Bool\n  let JointIndex := Wire → Fin d\n  let Tester := Fin 2 → Matrix JointIndex JointIndex ℂ\n  let positive {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : Prop :=\n    (∀ x y, A x y = star (A y x)) ∧\n    ∀ v : ι → ℂ,\n      0 ≤ (Finset.univ.sum fun x : ι =>\n        Finset.univ.sum fun y : ι => star (v x) * A x y * v y).re\n  let unitary (V : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n    ∀ x y : Fin d,\n      (Finset.univ.sum fun a : Fin d => V x a * star (V y a)) =\n        (if x = y then 1 else 0)\n  let choi (V : Matrix (Fin d) (Fin d) ℂ) : Matrix SlotIndex SlotIndex ℂ :=\n    fun x y => V x.2 x.1 * star (V y.2 y.1)\n  let isChannel (C : Matrix SlotIndex SlotIndex ℂ) : Prop :=\n    positive C ∧\n    ∀ x y : Fin d,\n      (Finset.univ.sum fun a : Fin d => C (x, a) (y, a)) =\n        (if x = y then 1 else 0)\n  let tensor (C : Fin k → Matrix SlotIndex SlotIndex ℂ) : Matrix JointIndex JointIndex ℂ :=\n    fun x y => Finset.univ.prod fun j : Fin k =>\n      C j (x (j, false), x (j, true)) (y (j, false), y (j, true))\n  let traceProduct (A B : Matrix JointIndex JointIndex ℂ) : ℂ :=\n    Finset.univ.sum fun x : JointIndex =>\n      Finset.univ.sum fun y : JointIndex => A x y * B y x\n  let total (T : Tester) : Matrix JointIndex JointIndex ℂ :=\n    fun x y => Finset.univ.sum fun i : Fin 2 => T i x y\n  let validGeneral (T : Tester) : Prop :=\n    (∀ i, positive (T i)) ∧\n    ∀ C : Fin k → Matrix SlotIndex SlotIndex ℂ,\n      (∀ j, isChannel (C j)) → traceProduct (total T) (tensor C) = 1\n  let replaceWire (w : Wire) (A : Matrix JointIndex JointIndex ℂ) :\n      Matrix JointIndex JointIndex ℂ :=\n    fun x y =>\n      if x w = y w then\n        (Finset.univ.sum fun a : Fin d =>\n          A (fun t => if t = w then a else x t) (fun t => if t = w then a else y t)) /\n          (d : ℂ)\n      else 0\n  let replaceLaterSlots (r : Fin k) (A : Matrix JointIndex JointIndex ℂ) :\n      Matrix JointIndex JointIndex ℂ :=\n    (List.ofFn (fun j : Fin k => j)).foldl\n      (fun B j => if r < j then replaceWire (j, true) (replaceWire (j, false) B) else B) A\n  let validSequential (T : Tester) : Prop :=\n    let W := total T\n    (∀ i, positive (T i)) ∧\n    (Finset.univ.sum fun x : JointIndex => W x x) = (d : ℂ) ^ k ∧\n    ∀ r : Fin k,\n      let reduced := replaceLaterSlots r W\n      replaceWire (r, true) reduced = reduced\n  let success (T : Tester) : ℝ :=\n    Finset.univ.sum fun i : Fin 2 =>\n      p i * (traceProduct (T i) (tensor (fun _ => choi (U i)))).re\n  (∀ i, unitary (U i)) → choi (U 0) ≠ choi (U 1) →\n  (∀ i, 0 ≤ p i) → Finset.univ.sum p = 1 →\n  sSup {s : ℝ | ∃ T : Tester, validGeneral T ∧ s = success T} =\n    sSup {s : ℝ | ∃ T : Tester, validSequential T ∧ s = success T}\n",
+    "state": "preparing",
+    "target_digest": "b6792627e0b036cab8e6617a19df9c9a0cafd456e1abd0ac9b3edffa1e489c4a"
+  },
+  "target_id": "proposition"
+}
