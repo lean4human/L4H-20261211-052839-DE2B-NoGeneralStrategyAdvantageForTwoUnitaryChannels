@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-052839-DE2B-NoGeneralStrategyAdvantageForTwoUnitaryChannels",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $d$ and $k$ be positive integers. Two distinct unitary channels on $\\mathbb C^d$ are represented by unitary matrices $U_0$ and $U_1$. A label $i\\in\\{0,1\\}$ is drawn with probability $p_i$, and the same unknown channel is used in all $k$ slots. The goal is to guess $i$ with the largest average probability of success.\n\nWrite $J(U)=|U\\rangle\\!\\rangle\\langle\\!\\langle U|$ for the unnormalized Choi matrix of the unitary channel, where $|U\\rangle\\!\\rangle=\\sum_{a=1}^d |a\\rangle\\otimes U|a\\rangle$. The assumption of distinct channels is $J(U_0)\\ne J(U_1)$. A tester consists of two positive semidefinite operators $T_0,T_1$ on $\\bigotimes_{r=1}^k(\\mathcal H_{I_r}\\otimes\\mathcal H_{O_r})$, with $W=T_0+T_1$. Its average success is\n$$\nS(T)=\\sum_{i=0}^1 p_i\\,\\operatorname{Tr}\\bigl(T_i J(U_i)^{\\otimes k}\\bigr).\n$$\n\nFor a general tester, require\n$$\n\\operatorname{Tr}\\bigl(W(C_1\\otimes\\cdots\\otimes C_k)\\bigr)=1\n$$\nfor every independently chosen tuple of Choi matrices $C_r$ of completely positive trace-preserving maps. In each slot these are precisely $C_r\\succeq 0$ with $\\operatorname{Tr}_{O_r}C_r=\\mathbf 1_{I_r}$.\n\nFor a sequential tester in the order $1,\\ldots,k$, require $\\operatorname{Tr} W=d^k$. For a wire $X$, write $\\mathcal R_X$ for the operation of taking the partial trace over $X$ and reinserting $\\mathbf 1_X/d$ in its place. For each $r$, let $W_r$ be obtained from $W$ by applying $\\mathcal R_{I_j}$ and $\\mathcal R_{O_j}$ for every $j>r$. Require $\\mathcal R_{O_r}(W_r)=W_r$ for every $r$.\n\nWrite $\\mathcal T_{\\mathrm{gen}}$ and $\\mathcal T_{\\mathrm{seq}}$ for the two classes of testers. Prove the conjecture that for every such ensemble and every $k$, the optimal success probabilities coincide.\n$$\n\\max_{T\\in\\mathcal T_{\\mathrm{gen}}} S(T)=\\max_{T\\in\\mathcal T_{\\mathrm{seq}}} S(T).\n$$",
+          "title": "No general strategy advantage for discriminating two unitary channels",
+          "value": "The conjecture asks whether a fixed causal order suffices for optimal minimum-error discrimination of any two unitary channels at every finite positive query count and for every prior."
+        },
+        "zh": {
+          "statement": "令 $d$ 和 $k$ 为正整数。$\\mathbb C^d$ 上的两个不同幺正信道分别由幺正矩阵 $U_0$ 和 $U_1$ 表示。以概率 $p_i$ 抽取标签 $i\\in\\{0,1\\}$，并在全部 $k$ 个槽中使用同一个未知信道。目标是使正确猜出 $i$ 的平均概率最大。\n\n将幺正信道的未归一化 Choi 矩阵记为 $J(U)=|U\\rangle\\!\\rangle\\langle\\!\\langle U|$，其中 $|U\\rangle\\!\\rangle=\\sum_{a=1}^d |a\\rangle\\otimes U|a\\rangle$。信道互异即 $J(U_0)\\ne J(U_1)$。测试器由作用在 $\\bigotimes_{r=1}^k(\\mathcal H_{I_r}\\otimes\\mathcal H_{O_r})$ 上的两个半正定算子 $T_0,T_1$ 组成，令 $W=T_0+T_1$。其平均成功概率为\n$$\nS(T)=\\sum_{i=0}^1 p_i\\,\\operatorname{Tr}\\bigl(T_i J(U_i)^{\\otimes k}\\bigr).\n$$\n\n一般测试器须满足\n$$\n\\operatorname{Tr}\\bigl(W(C_1\\otimes\\cdots\\otimes C_k)\\bigr)=1,\n$$\n其中各槽的 $C_r$ 独立取遍完全正且保迹映射的 Choi 矩阵。在每个槽中，这些矩阵由 $C_r\\succeq 0$ 和 $\\operatorname{Tr}_{O_r}C_r=\\mathbf 1_{I_r}$ 刻画。\n\n对按 $1,\\ldots,k$ 排列的序贯测试器，要求 $\\operatorname{Tr} W=d^k$。对任一子系统 $X$，记 $\\mathcal R_X$ 为对 $X$ 取偏迹后在原位置补入 $\\mathbf 1_X/d$ 的运算。对每个 $r$，将 $W$ 在所有满足 $j>r$ 的槽上施以 $\\mathcal R_{I_j}$ 和 $\\mathcal R_{O_j}$，得到 $W_r$。要求每个 $r$ 都满足 $\\mathcal R_{O_r}(W_r)=W_r$。\n\n用 $\\mathcal T_{\\mathrm{gen}}$ 和 $\\mathcal T_{\\mathrm{seq}}$ 分别表示两类测试器。证明原作者关于最优成功概率的猜想，即对任意这样的信道系综和任意 $k$，都有下式。\n$$\n\\max_{T\\in\\mathcal T_{\\mathrm{gen}}} S(T)=\\max_{T\\in\\mathcal T_{\\mathrm{seq}}} S(T).\n$$",
+          "title": "判别两个幺正信道时一般策略无优势",
+          "value": "猜想问的是，对任意两个幺正信道、任意有限正次数的查询及任意先验分布，固定因果顺序能否达到最低错误率判别的最优值。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jessica Bavaresco",
+          "Mio Murao",
+          "Marco Túlio Quintino"
+        ],
+        "locator": "Section Seven, Conclusion, page nine, right column, the paragraph beginning “Furthermore, we also conjecture”. See also the subsections on sequential strategies and general strategies in Section Three.",
+        "path": "README.md",
+        "prior_credit": "Bavaresco, Murao and Quintino posed the conjecture and defined both tester classes. They credit Chiribella, D’Ariano and Perinotti with proving that sequential strategies have the same optimal success as parallel strategies in the binary unitary case.",
+        "revision": "fe9c5b9997f6e3089630b1996f96893ad635078e",
+        "sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a"
+      },
+      "state": "preparing",
+      "target_digest": "b6792627e0b036cab8e6617a19df9c9a0cafd456e1abd0ac9b3edffa1e489c4a"
+    }
+  }
 }
