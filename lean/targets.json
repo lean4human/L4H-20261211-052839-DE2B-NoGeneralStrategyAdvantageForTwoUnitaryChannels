@@ -24,6 +24,30 @@
           "value": "猜想问的是，对任意两个幺正信道、任意有限正次数的查询及任意先验分布，固定因果顺序能否达到最低错误率判别的最优值。"
         }
       },
+      "review": {
+        "boundary_cases": "One use is included and gives the usual one-slot tester normalization. Priors may place all weight on either label. In dimension one there is a single unitary channel, so no distinct pair meets the hypothesis. With zero queries, guessing from the prior gives the common optimum.",
+        "correspondence": {
+          "conclusion": "The best general and sequential success probabilities are equal. Sequential testers are a subclass of general testers in the source, so ruling out a general advantage gives precisely this equality.",
+          "correspondence": "Lean represents operators by their entries in product bases, applies the causal conditions to the later slots with a normalized partial trace, and uses the supremum of the attainable real success values in each class. Both maxima exist by finite-dimensional compactness.",
+          "definitions": "Section Two specifies minimum-error discrimination. Section Three defines Choi normalization, trace and replace, the two tester classes, and the objective. Section Four gives the unitary operator convention and the rank-one Choi formula, with equation seventeen on page five.",
+          "hypotheses": "The target uses a common positive dimension and an arbitrary positive finite number of slots. It fixes two distinct unitary channels and allows every nonnegative normalized binary prior.",
+          "reviewer": "site-review-em_E0Oi1weNly1FQo8_7csDhAAOCsUgMAUOoSZbTEPI",
+          "scope": "This conjecture fixes the number of candidates at two and varies the slot count. The preceding conjecture on page nine fixes two slots and varies the number of candidate channels. The classical permutation question on page ten compares sequential and parallel classical strategies.",
+          "source_statement": "The paragraph beginning “Furthermore, we also conjecture” in Section Seven, page nine, right column, of the third arXiv version asks about general strategies for precisely two candidate unitary channels and any number of copies."
+        },
+        "dependencies": "The frozen declaration imports Mathlib and gives entrywise definitions of all operators and predicates used in the comparison. The source cites reference twenty-two as background for the sequential and parallel equality. The frozen declaration makes no use of that result.",
+        "domains": "The local input and output bases are indexed by the same positive finite dimension. Independent slot inputs to the general normalization range over all complex Choi matrices of channels. Priors and attainable success values are real.",
+        "evidence": {
+          "audit_sha256": "0fe33b9e252082f2d66cbd04139a7392ea013ea830638cdfd657d0f7a1908ddc",
+          "owner_pull_request": 1,
+          "proposal_sha256": "32182ab5555b4916256e9df249d3fe24287183e127df77cc625b1299ba30e64b"
+        },
+        "nonvacuity": "Distinct channels exist in dimension two, for example the identity and the basis swap. A tester that always guesses one label with the joint identity divided by the output dimension is feasible in both classes for every allowed dimension and slot count.",
+        "preparer": "site-publication-fe9c5b9997f6e3089630b1996f96893ad635078e",
+        "reviewer": "site-review-em_E0Oi1weNly1FQo8_7csDhAAOCsUgMAUOoSZbTEPI",
+        "source_sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a",
+        "target_digest": "b6792627e0b036cab8e6617a19df9c9a0cafd456e1abd0ac9b3edffa1e489c4a"
+      },
       "source": {
         "authors": [
           "Jessica Bavaresco",
@@ -36,7 +60,7 @@
         "revision": "fe9c5b9997f6e3089630b1996f96893ad635078e",
         "sha256": "1604bbdb0af249406d80f0ab653525350835d56855fc969497cb36d3b188657a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "b6792627e0b036cab8e6617a19df9c9a0cafd456e1abd0ac9b3edffa1e489c4a"
     }
   }
